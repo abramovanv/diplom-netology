@@ -16,20 +16,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: cloud-app
-    depends_on:
-      postgres:
-        condition: service_healthy
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/clouddb
-      SPRING_DATASOURCE_USERNAME: clouduser
-      SPRING_DATASOURCE_PASSWORD: cloudpass
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-    ports:
-      - "8080:8080"
+#  app:
+#    build:
+#      context: .
+#      dockerfile: Dockerfile
+#    container_name: cloud-app
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+#    environment:
+#      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/clouddb
+#      SPRING_DATASOURCE_USERNAME: clouduser
+#      SPRING_DATASOURCE_PASSWORD: cloudpass
+#      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+#    ports:
+#      - "8080:8080"
 volumes:
   pgdata:
