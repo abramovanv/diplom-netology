@@ -93,19 +93,6 @@ public class CloudController {
         }
     }
 
-    @PutMapping("/file")
-    public ResponseEntity<?> rename(@RequestHeader("auth-token") String token,
-                                    @RequestParam("filename") String filename,
-                                    @RequestBody RenameRequest req) {
-        try {
-            storageService.rename(token, filename, req.getName());
-            return ResponseEntity.ok().build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(error(e.getMessage()));
-        } catch (IOException e) {
-            return ResponseEntity.internalServerError().body(error("Rename failed"));
-        }
-    }
 
     @GetMapping("/list")
     public ResponseEntity<?> list(@RequestHeader("auth-token") String token,
