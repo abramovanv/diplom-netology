@@ -10,6 +10,9 @@ import ru.diplom_netology.service.AuthService;
 import ru.diplom_netology.service.StorageService;
 import java.io.IOException;
 import java.util.List;
+import ru.diplom_netology.model.FileMetadata;
+import java.util.stream.Collectors;
+
 
 @RestController
 @RequiredArgsConstructor
@@ -101,7 +104,13 @@ public class CloudController {
                                   @RequestParam(value = "limit", required = false) Integer limit) {
         try {
             User owner = authService.userByToken(token);
-            List<FileListItem> items = storageService.list(owner, limit);
+            List<FileMetadata> files = storageService.list(owner, limit);
+            List<FileListItem> items = files.stream()
+                    .map(f -> FileListItem.builder()
+                    .filename(f.getFilename())
+                    .size(f.getSize())
+                    .build())
+                    .collect(Collectors.toList());
             return ResponseEntity.ok(items);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error(e.getMessage()));

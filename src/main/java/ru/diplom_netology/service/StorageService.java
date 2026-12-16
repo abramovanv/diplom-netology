@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import ru.diplom_netology.dto.FileListItem;
 import ru.diplom_netology.model.FileMetadata;
 import ru.diplom_netology.model.User;
 import ru.diplom_netology.repository.FileRepository;
@@ -78,15 +77,11 @@ public class StorageService {
                 .ifPresent(fileRepository::delete);
     }
 
-    public List<FileListItem> list(User owner, Integer limit) {
+    public List<FileMetadata> list(User owner, Integer limit) {
         log.info("Запрос списка файлов: userId={}, limit={}", owner.getId(), limit);
         List<FileMetadata> files = fileRepository.findByOwner(owner);
         return files.stream()
                 .limit(limit != null ? limit : files.size())
-                .map(f -> FileListItem.builder()
-                        .filename(f.getFilename())
-                        .size(f.getSize())
-                        .build())
                 .collect(Collectors.toList());
     }
 
