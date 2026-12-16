@@ -42,8 +42,7 @@ public class StorageService {
         return authService.userByToken(token);
     }
 
-    public FileMetadata upload(String token, String filename, MultipartFile file) throws IOException {
-        User owner = user(token);
+    public FileMetadata upload(User owner, String filename, MultipartFile file) throws IOException {
         log.info("Загрузка файла: filename={}, size={}, userId={}", filename, file.getSize(), owner.getId());
         if (fileRepository.existsByFilenameAndOwner(filename, owner)) {
             log.warn("Файл уже существует: filename={}, userId={}", filename, owner.getId());
@@ -65,8 +64,7 @@ public class StorageService {
     }
 
 
-    public byte[] download(String token, String filename) throws IOException {
-        User owner = user(token);
+    public byte[] download(User owner, String filename) throws IOException {
         Path p = userDir(owner.getId()).resolve(filename);
         if (!Files.exists(p)) {
             log.warn("Файл не найден при скачивании: filename={}, userId={}", filename, owner.getId());
@@ -76,8 +74,7 @@ public class StorageService {
         return Files.readAllBytes(p);
     }
 
-    public void delete(String token, String filename) throws IOException {
-        User owner = user(token);
+    public void delete(User owner, String filename) throws IOException {
         log.info("Удаление файла: filename={}, userId={}", filename, owner.getId());
         Path p = userDir(owner.getId()).resolve(filename);
         Files.deleteIfExists(p);
@@ -85,8 +82,7 @@ public class StorageService {
                 .ifPresent(fileRepository::delete);
     }
 
-    public List<FileListItem> list(String token, Integer limit) {
-        User owner = user(token);
+    public List<FileListItem> list(User owner, Integer limit) {
         log.info("Запрос списка файлов: userId={}, limit={}", owner.getId(), limit);
         List<FileMetadata> files = fileRepository.findByOwner(owner);
         return files.stream()

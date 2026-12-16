@@ -5,10 +5,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import ru.diplom_netology.model.User;
 import ru.diplom_netology.service.AuthService;
 import ru.diplom_netology.service.StorageService;
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.util.StreamUtils;
 import java.io.IOException;
 import java.util.List;
 
@@ -55,7 +54,8 @@ public class CloudController {
                                     @RequestParam("filename") String filename,
                                     @RequestParam("file") MultipartFile file) {
         try {
-            storageService.upload(token, filename, file);
+            User owner = authService.userByToken(token);
+            storageService.upload(owner, filename, file);
             return ResponseEntity.ok().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(error(e.getMessage()));
@@ -68,7 +68,8 @@ public class CloudController {
     public ResponseEntity<?> delete(@RequestHeader("auth-token") String token,
                                     @RequestParam("filename") String filename) {
         try {
-            storageService.delete(token, filename);
+            User owner = authService.userByToken(token);
+            storageService.delete(owner, filename);
             return ResponseEntity.ok().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error(e.getMessage()));
@@ -81,7 +82,8 @@ public class CloudController {
     public ResponseEntity<byte[]> download(@RequestHeader("auth-token") String token,
                                            @RequestParam("filename") String filename) {
         try {
-            byte[] data = storageService.download(token, filename);
+            User owner = authService.userByToken(token);
+            byte[] data = storageService.download(owner, filename);
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
@@ -98,7 +100,8 @@ public class CloudController {
     public ResponseEntity<?> list(@RequestHeader("auth-token") String token,
                                   @RequestParam(value = "limit", required = false) Integer limit) {
         try {
-            List<FileListItem> items = storageService.list(token, limit);
+            User owner = authService.userByToken(token);
+            List<FileListItem> items = storageService.list(owner, limit);
             return ResponseEntity.ok(items);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error(e.getMessage()));
