@@ -1,16 +1,14 @@
 package ru.diplom_netology.controller;
 
 import ru.diplom_netology.dto.*;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
-import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import ru.diplom_netology.dto.*;
 import ru.diplom_netology.service.AuthService;
 import ru.diplom_netology.service.StorageService;
-
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.util.StreamUtils;
 import java.io.IOException;
 import java.util.List;
 
@@ -21,12 +19,32 @@ public class CloudController {
     private final AuthService authService;
     private final StorageService storageService;
 
+    private byte[] errorBytes(String message) {
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper()
+                    .writeValueAsBytes(error(message));
+        } catch (Exception e) {
+            return message.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest req) {
         try {
             String token = authService.login(req);
             return ResponseEntity.ok(new LoginResponse(token));
         } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(error(e.getMessage()));
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(@RequestHeader("auth-token") String token) {
+        try {
+            authService.logout(token);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
             return ResponseEntity.badRequest().body(error(e.getMessage()));
         }
     }
@@ -60,19 +78,18 @@ public class CloudController {
     }
 
     @GetMapping("/file")
-    public ResponseEntity<?> download(@RequestHeader("auth-token") String token,
-                                      @RequestParam("filename") String filename,
-                                      HttpServletResponse response) {
+    public ResponseEntity<byte[]> download(@RequestHeader("auth-token") String token,
+                                           @RequestParam("filename") String filename) {
         try {
             byte[] data = storageService.download(token, filename);
-            response.setContentType("application/octet-stream");
-            response.setHeader("Content-Disposition", "attachment; filename=" + filename + "");
-            StreamUtils.copy(data, response.getOutputStream());
-            return null;
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error(e.getMessage()));
-        } catch (IOException e) {
-            return ResponseEntity.internalServerError().body(error("Download failed"));
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                    .body(data);
+        } catch (IllegalArgumentException | IOException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(errorBytes(e.getMessage()));
         }
     }
 
