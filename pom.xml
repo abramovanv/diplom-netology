@@ -6,16 +6,18 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.5</version>
+        <version>3.4.1</version>
         <relativePath/>
     </parent>
-    <groupId>ru.cloud</groupId>
-    <artifactId>cloud-service</artifactId>
+    <groupId>com.diplom_netology</groupId>
+    <artifactId>diplom_netology</artifactId>
     <version>1.0.0</version>
-    <name>cloud-service</name>
+    <name>diplom_netology</name>
     <description>Cloud storage REST service</description>
     <properties>
         <java.version>17</java.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
     </properties>
     <dependencies>
         <dependency>

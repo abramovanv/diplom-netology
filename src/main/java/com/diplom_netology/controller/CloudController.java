@@ -7,7 +7,6 @@ import org.springframework.http.*;
 import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import ru.cloud.dto.*;
 import com.diplom_netology.service.AuthService;
 import com.diplom_netology.service.StorageService;
 
@@ -66,7 +65,7 @@ public class CloudController {
         try {
             byte[] data = storageService.download(token, filename);
             response.setContentType("application/octet-stream");
-            response.setHeader("Content-Disposition", "attachment; filename="" + filename + """);
+            response.setHeader("Content-Disposition", "attachment; filename=" + filename + "");
             StreamUtils.copy(data, response.getOutputStream());
             return null;
         } catch (IllegalArgumentException e) {
