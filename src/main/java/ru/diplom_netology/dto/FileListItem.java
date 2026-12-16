@@ -1,4 +1,4 @@
-package com.diplom_netology.dto;
+package ru.diplom_netology.dto;
 
 import lombok.*;
 

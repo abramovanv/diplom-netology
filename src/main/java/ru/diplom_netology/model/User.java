@@ -1,4 +1,4 @@
-package com.diplom_netology.model;
+package ru.diplom_netology.model;
 
 import jakarta.persistence.*;
 import lombok.*;

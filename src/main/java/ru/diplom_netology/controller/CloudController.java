@@ -1,14 +1,15 @@
-package com.diplom_netology.controller;
+package ru.diplom_netology.controller;
 
-import com.diplom_netology.dto.*;
+import ru.diplom_netology.dto.*;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import com.diplom_netology.service.AuthService;
-import com.diplom_netology.service.StorageService;
+import ru.diplom_netology.dto.*;
+import ru.diplom_netology.service.AuthService;
+import ru.diplom_netology.service.StorageService;
 
 import java.io.IOException;
 import java.util.List;

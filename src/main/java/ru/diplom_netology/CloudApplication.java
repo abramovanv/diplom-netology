@@ -1,4 +1,4 @@
-package com.diplom_netology;
+package ru.diplom_netology;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -1,13 +1,13 @@
-package com.diplom_netology.service;
+package ru.diplom_netology.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import com.diplom_netology.dto.FileListItem;
-import com.diplom_netology.model.FileMetadata;
-import com.diplom_netology.model.User;
-import com.diplom_netology.repository.FileRepository;
+import ru.diplom_netology.dto.FileListItem;
+import ru.diplom_netology.model.FileMetadata;
+import ru.diplom_netology.model.User;
+import ru.diplom_netology.repository.FileRepository;
 
 import java.io.IOException;
 import java.nio.file.*;

@@ -1,7 +1,7 @@
-package com.diplom_netology.repository;
+package ru.diplom_netology.repository;
 
-import com.diplom_netology.model.FileMetadata;
-import com.diplom_netology.model.User;
+import ru.diplom_netology.model.FileMetadata;
+import ru.diplom_netology.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

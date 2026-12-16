@@ -9,7 +9,7 @@
         <version>3.4.1</version>
         <relativePath/>
     </parent>
-    <groupId>com.diplom_netology</groupId>
+    <groupId>ru.diplom_netology</groupId>
     <artifactId>diplom_netology</artifactId>
     <version>1.0.0</version>
     <name>diplom_netology</name>

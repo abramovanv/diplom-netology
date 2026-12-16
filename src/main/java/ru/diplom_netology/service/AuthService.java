@@ -1,11 +1,11 @@
-package com.diplom_netology.service;
+package ru.diplom_netology.service;
 
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.diplom_netology.dto.LoginRequest;
-import com.diplom_netology.model.User;
-import com.diplom_netology.repository.UserRepository;
+import ru.diplom_netology.dto.LoginRequest;
+import ru.diplom_netology.model.User;
+import ru.diplom_netology.repository.UserRepository;
 
 import java.util.Map;
 import java.util.UUID;
