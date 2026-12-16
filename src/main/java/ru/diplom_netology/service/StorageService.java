@@ -23,7 +23,6 @@ import java.util.stream.Collectors;
 public class StorageService {
 
     private final FileRepository fileRepository;
-    private final AuthService authService;
 
     @Value("${storage.path:./data}")
     private String storagePath;
@@ -38,9 +37,6 @@ public class StorageService {
         return p;
     }
 
-    private User user(String token) {
-        return authService.userByToken(token);
-    }
 
     public FileMetadata upload(User owner, String filename, MultipartFile file) throws IOException {
         log.info("Загрузка файла: filename={}, size={}, userId={}", filename, file.getSize(), owner.getId());
