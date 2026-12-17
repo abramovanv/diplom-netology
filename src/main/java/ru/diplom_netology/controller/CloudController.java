@@ -56,12 +56,17 @@ public class CloudController {
     public ResponseEntity<?> upload(@RequestHeader("auth-token") String token,
                                     @RequestParam("filename") String filename,
                                     @RequestParam("file") MultipartFile file) {
+        User owner;
         try {
-            User owner = authService.userByToken(token);
+            owner = authService.userByToken(token);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(errorBytes(e.getMessage()));
+        }
+        try {
             storageService.upload(owner, filename, file);
             return ResponseEntity.ok().build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(error(e.getMessage()));
         } catch (IOException e) {
             return ResponseEntity.internalServerError().body(error("Upload failed"));
         }
@@ -70,12 +75,17 @@ public class CloudController {
     @DeleteMapping("/file")
     public ResponseEntity<?> delete(@RequestHeader("auth-token") String token,
                                     @RequestParam("filename") String filename) {
+        User owner;
         try {
-            User owner = authService.userByToken(token);
+            owner = authService.userByToken(token);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(errorBytes(e.getMessage()));
+        }
+        try {
             storageService.delete(owner, filename);
             return ResponseEntity.ok().build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error(e.getMessage()));
         } catch (IOException e) {
             return ResponseEntity.internalServerError().body(error("Delete failed"));
         }
@@ -84,36 +94,49 @@ public class CloudController {
     @GetMapping("/file")
     public ResponseEntity<byte[]> download(@RequestHeader("auth-token") String token,
                                            @RequestParam("filename") String filename) {
+        User owner;
         try {
-            User owner = authService.userByToken(token);
+            owner = authService.userByToken(token);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(errorBytes(e.getMessage()));
+        }
+        try {
             byte[] data = storageService.download(owner, filename);
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                     .body(data);
-        } catch (IllegalArgumentException | IOException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(errorBytes(e.getMessage()));
         }
     }
 
 
+
     @GetMapping("/list")
     public ResponseEntity<?> list(@RequestHeader("auth-token") String token,
                                   @RequestParam(value = "limit", required = false) Integer limit) {
+        User owner;
         try {
-            User owner = authService.userByToken(token);
+            owner = authService.userByToken(token);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(errorBytes(e.getMessage()));
+        }
+        try {
             List<FileMetadata> files = storageService.list(owner, limit);
             List<FileListItem> items = files.stream()
                     .map(f -> FileListItem.builder()
-                    .filename(f.getFilename())
-                    .size(f.getSize())
-                    .build())
+                            .filename(f.getFilename())
+                            .size(f.getSize())
+                            .build())
                     .collect(Collectors.toList());
             return ResponseEntity.ok(items);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error(e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(error("List failed"));
         }
