@@ -2,6 +2,7 @@ package ru.diplom_netology.service;
 
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.diplom_netology.dto.LoginRequest;
 import ru.diplom_netology.model.User;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -30,17 +32,24 @@ public class AuthService {
 
     public String login(LoginRequest req) {
         User user = userRepository.findByLogin(req.getLogin())
-                .orElseThrow(() -> new IllegalArgumentException("Bad credentials"));
+                .orElseThrow(() -> {
+                    log.warn("Неудачный вход: пользователь не найден, login={}", req.getLogin());
+                    return new IllegalArgumentException("Bad credentials");
+
+                });
         if (!user.getPassword().equals(req.getPassword())) {
+            log.warn("Неудачный вход: неверный пароль, login={}", req.getLogin());
             throw new IllegalArgumentException("Bad credentials");
         }
         String token = UUID.randomUUID().toString();
         activeTokens.put(token, user.getId());
+        log.info("Вход выполнен: login={}, userId={}", req.getLogin(), user.getId());
         return token;
     }
 
     public void logout(String token) {
         activeTokens.remove(token);
+        log.info("Выход выполнен");
     }
 
     public Long userIdByToken(String token) {
